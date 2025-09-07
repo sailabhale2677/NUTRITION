@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nutrition Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, #74ebd5, #ACB6E5);
+    }
+
+    /* Login Page */
+    .login-container {
+      width: 300px;
+      margin: 100px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.2);
+    }
+    .login-container h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    .login-container input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    .login-container button {
+      width: 100%;
+      padding: 10px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .login-container button:hover {
+      background: #45a049;
+    }
+
+    /* Nutrition Tracker App */
+    #app {
+      display: none;
+      padding: 20px;
+      max-width: 600px;
+      margin: auto;
+    }
+    #app h1 {
+      text-align: center;
+      color: #333;
+    }
+    #app input, #app button {
+      padding: 10px;
+      margin-top: 10px;
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    #app button {
+      background: #4CAF50;
+      color: white;
+      font-size: 16px;
+      border: none;
+    }
+    #app button:hover {
+      background: #45a049;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0px 4px 6px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN PAGE -->
+  <div class="login-container" id="loginPage">
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Enter Username">
+    <input type="password" id="password" placeholder="Enter Password">
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- MAIN NUTRITION TRACKER APP -->
+  <div id="app">
+    <h1>Nutrition Tracker</h1>
+    <p>Enter your health issue and we’ll suggest a diet for you:</p>
+
+    <input type="text" id="issue" placeholder="e.g. Hair Fall, Weakness, Eye Problem">
+    <button onclick="suggestDiet()">Get Diet Suggestion</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    // Login Function
+    function login() {
+      const user = document.getElementById("username").value;
+      const pass = document.getElementById("password").value;
+
+      if (user === "admin" && pass === "1234") {
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("app").style.display = "block";
+      } else {
+        alert("Invalid login! Try username: admin & password: 1234");
+      }
+    }
+
+    // Diet Suggestions Function
+    function suggestDiet() {
+      let issue = document.getElementById("issue").value.toLowerCase();
+      let result = "";
+
+      if (issue.includes("hair")) {
+        result = "👉 You may need Vitamin B7 (Biotin). Eat eggs, nuts, seeds, spinach.";
+      } else if (issue.includes("weakness")) {
+        result = "👉 You may need Iron & Vitamin B12. Eat leafy greens, fish, dairy.";
+      } else if (issue.includes("eyes")) {
+        result = "👉 You may need Vitamin A. Eat carrots, sweet potatoes, leafy greens.";
+      } else if (issue.includes("skin")) {
+        result = "👉 You may need Vitamin E & C. Eat almonds, sunflower seeds, citrus fruits.";
+      } else {
+        result = "⚠️ Please consult a doctor. Maintain a balanced diet!";
+      }
+
+      document.getElementById("result").innerText = result;
+    }
+  </script>
+
+</body>
+</html>

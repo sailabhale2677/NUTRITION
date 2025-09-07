@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ShopSwift – Dropshipping Store</title>
+  <meta name="description" content="Modern dropshipping website with Flipkart/Amazon-inspired background and UI" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Default: Flipkart-ish */
+      --primary: #2874f0;   /* Flipkart blue */
+      --primary-600: #1f5ccb;
+      --accent: #ff9f00;    /* Flipkart orange */
+      --bg: #f3f4f6;        /* light gray */
+      --card-bg: #ffffff;
+      --text: #0f172a;      /* slate-900 */
+      --muted: #6b7280;     /* slate-500 */
+      --success: #2ecc71;
+      --warning: #f59e0b;
+      --shadow: 0 10px 25px rgba(2, 6, 23, 0.08);
+    }
+
+    /* Amazon-ish theme */
+    .theme-amazon {
+      --primary: #131921;     /* Amazon dark header */
+      --primary-600: #0b1118;
+      --accent: #febd69;      /* Amazon yellow */
+      --bg: #f2f2f2;          /* slightly warmer gray */
+      --card-bg: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --shadow: 0 10px 25px rgba(17, 24, 39, 0.08);
+    }
+
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+      color: var(--text);
+      background:
+        /* soft top gradient ribbon reminiscent of marketplace headers */
+        linear-gradient(180deg, rgba(40,116,240,0.08), rgba(40,116,240,0)) 0 0 / 100% 320px no-repeat,
+        /* subtle paper-like diagonal pattern */
+        repeating-linear-gradient(135deg, rgba(0,0,0,0.02) 0px, rgba(0,0,0,0.02) 2px, transparent 2px, transparent 6px),
+        /* base */
+        var(--bg);
+      background-attachment: scroll;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: linear-gradient(0deg, var(--primary-600), var(--primary));
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+    .nav { display: grid; grid-template-columns: 1fr auto auto; gap: 16px; align-items: center; padding: 12px 0; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand-logo { width: 36px; height: 36px; border-radius: 10px; background: #fff; display:grid; place-items:center; color: var(--primary);
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,0.6);
+    }
+    .search { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .search input { height: 44px; border-radius: 12px; border: none; padding: 0 14px; outline: none; box-shadow: var(--shadow); }
+    .btn { height: 44px; border-radius: 12px; border: none; padding: 0 16px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #111; }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+
+    .nav-actions { display:flex; align-items:center; gap:10px; }
+    .mini-link { display:flex; gap:8px; align-items:center; padding:8px 10px; border-radius: 10px; color:#fff; text-decoration:none; }
+    .mini-link:hover { background: rgba(255,255,255,0.1); }
+
+    /* Category bar */
+    .catbar { background: #fff; border-bottom: 1px solid rgba(0,0,0,0.06); }
+    .catbar-inner { display:flex; gap: 22px; overflow:auto; padding: 10px 0; }
+    .cat-link { white-space: nowrap; color: #111827; text-decoration:none; font-weight:600; font-size: 14px; padding:8px 12px; border-radius:999px; }
+    .cat-link:hover { background: rgba(2,6,23,0.06); }
+
+    /* Hero */
+    .hero { display:grid; grid-template-columns: 1.2fr 1fr; gap: 24px; padding: 24px 0; }
+    .hero-card { background: radial-gradient(1200px 300px at 10% 0%, rgba(255,255,255,0.9), rgba(255,255,255,0.6)), var(--card-bg);
+      border-radius: 20px; box-shadow: var(--shadow); padding: 24px; position:relative; overflow:hidden; }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(24px, 3vw, 36px); }
+    .hero p { margin: 0 0 16px; color: var(--muted); }
+    .hero .deal-strip { display:flex; gap:10px; flex-wrap:wrap; }
+    .badge { display:inline-flex; align-items:center; gap:6px; background: rgba(40,116,240,0.08); color: var(--primary); padding:6px 10px; border-radius:999px; font-weight:600; font-size:12px; }
+    .hero-illustration { background: linear-gradient(135deg, rgba(255,159,0,0.1), rgba(40,116,240,0.1)); border-radius: 20px; box-shadow: var(--shadow); display:grid; place-items:center; position:relative; overflow:hidden; }
+    .hero-illustration::after { content:""; position:absolute; width:280px; height:280px; border-radius:50%; background: radial-gradient(circle at center, rgba(255,255,255,0.9), rgba(255,255,255,0)); filter: blur(12px); }
+
+    /* Product grid */
+    .section { padding: 8px 0 28px; }
+    .section h2 { font-size: 22px; margin: 6px 0 14px; }
+    .grid { display:grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+
+    @media (max-width: 1100px) { .grid { grid-template-columns: repeat(4, 1fr);} .hero { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) { .grid { grid-template-columns: repeat(2, 1fr);} .nav { grid-template-columns: auto 1fr auto; gap: 8px;} .brand span { display:none;} }
+
+    .card { background: var(--card-bg); border-radius: 16px; box-shadow: var(--shadow); overflow:hidden; display:flex; flex-direction:column; }
+    .card-img { background: linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0)); height: 160px; display:grid; place-items:center; }
+    .card-body { padding: 12px 14px 14px; display:flex; flex-direction:column; gap:8px; }
+    .title { font-weight: 600; font-size: 14px; line-height: 1.2; min-height: 34px; }
+    .price { display:flex; align-items:center; gap:8px; }
+    .price .cur { font-weight: 800; }
+    .price .old { color: var(--muted); text-decoration: line-through; font-size: 12px; }
+    .rating { font-size:12px; color: #065f46; font-weight:700; background: #ecfdf5; padding: 2px 8px; border-radius: 999px; width:max-content; }
+    .cart { display:flex; gap:8px; }
+    .cart .btn { flex:1; height: 38px; }
+
+    /* Footer */
+    footer { background: #0b1220; color:#cbd5e1; margin-top: 24px; }
+    .footer-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 28px 0; }
+    .footer-grid a { color:#cbd5e1; text-decoration:none; font-size:14px; }
+    .footer-grid h4 { margin:0 0 10px; color:#fff; }
+    @media (max-width: 900px){ .footer-grid { grid-template-columns: repeat(2, 1fr);} }
+
+    /* Chips */
+    .chip { background:#fff; border:1px dashed rgba(2,6,23,0.12); padding:8px 10px; border-radius:12px; font-size:12px; color:#334155; }
+
+    /* Simple toast */
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 14px; border-radius: 10px; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+    .toast.show { opacity: 1; }
+
+    /* Utility */
+    .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <nav class="nav" aria-label="Primary">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">🛒</div>
+          <span>ShopSwift</span>
+        </div>
+        <form class="search" role="search" aria-label="Site">
+          <label for="q" class="sr-only">Search for products</label>
+          <input id="q" name="q" type="search" placeholder="Search for products, brands and more"/>
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+        <div class="nav-actions">
+          <a href="#" class="mini-link" id="themeToggle" title="Switch Flipkart/Amazon style">🎨 Theme</a>
+          <a href="#" class="mini-link">📦 Orders</a>
+          <a href="#" class="mini-link">🛍️ Cart</a>
+          <button class="btn btn-ghost">Login</button>
+        </div>
+      </nav>
+    </div>
+    <div class="catbar">
+      <div class="container">
+        <div class="catbar-inner">
+          <a class="cat-link" href="#">Mobiles</a>
+          <a class="cat-link" href="#">Electronics</a>
+          <a class="cat-link" href="#">Fashion</a>
+          <a class="cat-link" href="#">Beauty</a>
+          <a class="cat-link" href="#">Home</a>
+          <a class="cat-link" href="#">Kitchen</a>
+          <a class="cat-link" href="#">Sports</a>
+          <a class="cat-link" href="#">Automotive</a>
+          <a class="cat-link" href="#">Toys</a>
+          <a class="cat-link" href="#">Travel</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Row -->
+    <section class="hero" aria-label="Featured">
+      <div class="hero-card">
+        <span class="badge">🔥 Big Billion Style Deals</span>
+        <h1>Everything you love, delivered to your door.</h1>
+        <p>Launch your dropshipping store with marketplace-class UI. Fast, responsive, and conversion‑ready.</p>
+        <div class="deal-strip">
+          <span class="chip">Free Shipping on ₹499+</span>
+          <span class="chip">Cash on Delivery</span>
+          <span class="chip">Easy Returns</span>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary">Shop Deals</button>
+          <button class="btn" style="background:#111827; color:#fff;">Become a Seller</button>
+        </div>
+      </div>
+      <div class="hero-illustration" aria-hidden="true">
+        <svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="30" width="200" height="120" rx="16" stroke="currentColor" opacity=".18" stroke-width="10" />
+          <rect x="50" y="60" width="80" height="60" rx="10" fill="currentColor" opacity=".08" />
+          <rect x="140" y="60" width="60" height="20" rx="6" fill="currentColor" opacity=".08" />
+          <rect x="140" y="88" width="60" height="10" rx="5" fill="currentColor" opacity=".08" />
+          <rect x="140" y="106" width="60" height="10" rx="5" fill="currentColor" opacity=".08" />
+          <circle cx="60" cy="190" r="16" fill="currentColor" opacity=".12" />
+          <circle cx="120" cy="190" r="16" fill="currentColor" opacity=".12" />
+          <circle cx="180" cy="190" r="16" fill="currentColor" opacity=".12" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- Flash Deals Section -->
+    <section class="section">
+      <h2>Today’s Flash Deals</h2>
+      <div class="grid">
+        <!-- Product Card Template (x12) -->
+        <article class="card">
+          <div class="card-img"><img src="https://picsum.photos/seed/phone/260/160" alt="Smartphone" loading="lazy"/></div>
+          <div class="card-body">
+            <div class="title">Smartphone X Lite (6GB, 128GB)</div>
+            <div class="price"><span class="cur">₹12,999</span><span class="old">₹16,999</span></div>
+            <span class="rating">★ 4.3</span>
+            <div class="cart">
+              <button class="btn btn-primary" data-add>Add to Cart</button>
+              <button class="btn" style="background:#111827; color:#fff;">Buy</button>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img"><img src="https://picsum.photos/seed/laptop/260/160" alt="Laptop" loading="lazy"/></div>
+          <div class="card-body">
+            <div class="title">UltraBook 14" Thin & Light</div>
+            <div class="price"><span class="cur">₹42,990</span><span class="old">₹54,990</span></div>
+            <span class="rating">★ 4.5</span>
+            <div class="cart">
+              <button class="btn btn-primary" data-add>Add to Cart</button>
+              <button class="btn" style="background:#111827; color:#fff;">Buy</button>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img"><img src="https://picsum.photos/seed/earbuds/260/160" alt="Earbuds" loading="lazy"/></div>
+          <div class="card-body">
+            <div class="title">Noise‑Canceling Earbuds Pro</div>
+            <div class="price"><span class="cur">₹1,999</span><span class="old">₹3,499</span></div>
+            <span class="rating">★ 4.1</span>
+            <div class="cart">
+              <button class="btn btn-primary" data-add>Add to Cart</button>
+              <button class="btn" style="background:#111827; color:#fff;">Buy</button>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img"><img src="https://picsum.photos/seed/shoes/260/160" alt="Running Shoes" loading="lazy"/></div>
+          <div class="card-body">
+            <div class="title">AirRun Mesh Running Shoes</div>
+            <div class="price"><span class="cur">₹2,499</span><span class="old">₹3,999</span></div>
+            <span class="rating">★ 4.0</span>
+            <div class="cart">
+              <button class="btn btn-primary" data-add>Add to Cart</button>
+              <button class="btn" style="background:#111827; color:#fff;">Buy</button>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img"><img src="https://picsum.photos/seed/watch/260/160" alt="Smartwatch" loading="lazy"/></div>
+          <div class="card-body">
+            <div class="title">Smartwatch Fit+ AMOLED</div>
+            <div class="price"><span class="cur">₹3,299</span><span class="old">₹4,999</span></div>
+            <span class="rating">★ 4.2</span>
+            <div class="cart">
+              <button class="btn btn-primary" data-add>Add to Cart</button>
+              <button class="btn" style="background:#111827; color:#fff;">Buy</button>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img"><img src="https://picsum.photos/seed/mixer/260/160" alt="Mixer Grinder" loading="lazy"/></div>
+          <div class="card-body">
+            <div class="title">KitchenPro Mixer Grinder 750W</div>
+            <div class="price"><span class="cur">₹2,199</span><span class="old">₹3,299</span></div>
+            <span class="rating">★ 4.4</span>
+            <div class="cart">
+              <button class="btn btn-primary" data-add>Add to Cart</button>
+              <button class="btn" style="background:#111827; color:#fff;">Buy</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Category Strips -->
+    <section class="section">
+      <h2>Shop by Category</h2>
+      <div class="grid">
+        <article class="card">
+          <div class="card-img"><img src="https://picsum.photos/seed/fashion/260/160" alt="Fashion"/></div>
+          <div class="card-body">
+            <div class="title">Fashion & Lifestyle</div>
+            <button class="btn btn-primary">Explore</button>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img"><img src="https://picsum.photos/seed/appliances/260/160" alt="Appliances"/></div>
+          <div class="card-body">
+            <div class="title">Home Appliances</div>
+            <button class="btn btn-primary">Explore</button>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img"><img src="https://picsum.photos/seed/toys/260/160" alt="Toys"/></div>
+          <div class="card-body">
+            <div class="title">Toys & Games</div>
+            <button class="btn btn-primary">Explore</button>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img"><img src="https://picsum.photos/seed/beauty/260/160" alt="Beauty"/></div>
+          <div class="card-body">
+            <div class="title">Beauty & Grooming</div>
+            <button class="btn btn-primary">Explore</button>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img"><img src="https://picsum.photos/seed/furniture/260/160" alt="Furniture"/></div>
+          <div class="card-body">
+            <div class="title">Furniture</div>
+            <button class="btn btn-primary">Explore</button>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-img"><img src="https://picsum.photos/seed/grocery/260/160" alt="Grocery"/></div>
+          <div class="card-body">
+            <div class="title">Grocery & Essentials</div>
+            <button class="btn btn-primary">Explore</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-grid">
+      <div>
+        <h4>About</h4>
+        <a href="#">Company</a><br />
+        <a href="#">Careers</a><br />
+        <a href="#">Press</a>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <a href="#">Payments</a><br />
+        <a href="#">Shipping</a><br />
+        <a href="#">Cancellation & Returns</a>
+      </div>
+      <div>
+        <h4>Policy</h4>
+        <a href="#">Return Policy</a><br />
+        <a href="#">Terms of Use</a><br />
+        <a href="#">Privacy</a>
+      </div>
+      <div>
+        <h4>Social</h4>
+        <a href="#">Instagram</a><br />
+        <a href="#">Facebook</a><br />
+        <a href="#">YouTube</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Added to cart</div>
+
+  <script>
+    // Simple theme toggle between Flipkart-ish and Amazon-ish styles
+    const toggle = document.getElementById('themeToggle');
+    toggle.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.body.classList.toggle('theme-amazon');
+      // Adjust background ribbon color for Amazon theme subtly
+      if (document.body.classList.contains('theme-amazon')) {
+        document.body.style.background = `linear-gradient(180deg, rgba(19,25,33,0.08), rgba(19,25,33,0)) 0 0 / 100% 320px no-repeat, repeating-linear-gradient(135deg, rgba(0,0,0,0.02) 0px, rgba(0,0,0,0.02) 2px, transparent 2px, transparent 6px), var(--bg)`;
+      } else {
+        document.body.style.background = `linear-gradient(180deg, rgba(40,116,240,0.08), rgba(40,116,240,0)) 0 0 / 100% 320px no-repeat, repeating-linear-gradient(135deg, rgba(0,0,0,0.02) 0px, rgba(0,0,0,0.02) 2px, transparent 2px, transparent 6px), var(--bg)`;
+      }
+    });
+
+    // Fake cart add with toast
+    const toast = document.getElementById('toast');
+    document.querySelectorAll('[data-add]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1200);
+      });
+    });
+
+    // Demo: prevent actual form submit
+    document.querySelector('form.search').addEventListener('submit', e => e.preventDefault());
+  </script>
+</body>
+</html>

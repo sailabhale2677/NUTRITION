@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nutrition Tracker • Register & Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #f6fff8;
+      --primary: #2f9e44;         /* leafy green */
+      --primary-dark: #237a34;
+      --accent: #ffcc00;          /* sunny citrus */
+      --text: #1f2937;            /* slate-800 */
+      --muted: #6b7280;           /* slate-500 */
+      --card: #ffffff;
+      --danger: #ef4444;
+      --ok: #10b981;
+      --ring: rgba(47,158,68,0.25);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color:var(--text);
+      background: linear-gradient(135deg, #e9f7ef 0%, #f6fff8 60%, #fff9e6 100%);
+    }
+    .wrap{min-height:100%; display:flex; align-items:center; justify-content:center; padding:24px}
+    .shell{width:100%; max-width:1000px; display:grid; grid-template-columns:1.1fr 1fr; gap:24px}
+
+    /* Left intro panel */
+    .intro{
+      background: url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=1600&auto=format&fit=crop') center/cover no-repeat;
+      border-radius:24px; position:relative; overflow:hidden; min-height:520px;
+    }
+    .intro::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.45));}
+    .intro-content{position:absolute; inset:0; padding:28px; display:flex; flex-direction:column; justify-content:space-between; color:#fff}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--primary)}
+    .logo b{font-size:22px}
+    .intro h1{margin:8px 0 0; font-size:32px; line-height:1.2}
+    .intro p{margin:6px 0 0; color:#e5e7eb}
+    .pill{
+      align-self:flex-start; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.35);
+      padding:8px 12px; border-radius:999px; backdrop-filter: blur(6px); font-weight:600; letter-spacing:.3px
+    }
+
+    /* Right card (auth + app) */
+    .card{background:var(--card); border-radius:24px; box-shadow:0 10px 30px rgba(0,0,0,.08); padding:22px}
+    .tabs{display:flex; gap:8px; background:#f3f4f6; padding:6px; border-radius:14px;}
+    .tab{flex:1; text-align:center; padding:10px 12px; border-radius:10px; font-weight:600; cursor:pointer; user-select:none; color:var(--muted)}
+    .tab.active{background:#fff; color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.06)}
+
+    form{margin-top:16px; display:grid; gap:12px}
+    label{font-size:.92rem; font-weight:600}
+    .field{display:grid; gap:6px}
+    .input{padding:12px 14px; border:1px solid #e5e7eb; border-radius:12px; outline:none; background:#fff}
+    .input:focus{border-color:var(--primary); box-shadow:0 0 0 4px var(--ring)}
+    .hint{font-size:.84rem; color:var(--muted)}
+
+    .btn{display:inline-flex; justify-content:center; align-items:center; gap:8px; padding:12px 14px; border:none; border-radius:12px; cursor:pointer; font-weight:700}
+    .btn-primary{background:var(--primary); color:#fff}
+    .btn-primary:hover{background:var(--primary-dark)}
+    .btn-ghost{background:#fff; border:1px solid #e5e7eb}
+    .btn-danger{background:var(--danger); color:#fff}
+
+    .divider{display:flex; align-items:center; gap:12px; color:var(--muted); margin:10px 0}
+    .divider::before,.divider::after{content:""; height:1px; background:#e5e7eb; flex:1}
+
+    .app{display:none}
+
+    /* App UI */
+    .header{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px}
+    .greet{font-weight:700}
+    .logout{font-size:.9rem}
+    .app-grid{display:grid; grid-template-columns:1.1fr .9fr; gap:16px}
+    .panel{background:#fff; border:1px solid #eef2f7; border-radius:16px; padding:16px}
+    .panel h3{margin:0 0 8px}
+
+    .select{width:100%; padding:12px 14px; border:1px solid #e5e7eb; border-radius:12px}
+
+    .result{display:grid; gap:10px}
+    .badge{display:inline-block; background:#ecfdf5; color:#065f46; border:1px solid #d1fae5; padding:6px 10px; border-radius:999px; font-weight:600}
+    .foods{display:flex; flex-wrap:wrap; gap:8px}
+    .chip{padding:8px 12px; border-radius:999px; background:#f1f5f9; border:1px solid #e5e7eb}
+    .note{font-size:.9rem; color:#475569}
+
+    .list{display:grid; gap:12px}
+    .item{display:flex; gap:12px; align-items:flex-start}
+    .item-emoji{font-size:22px}
+
+    .footer{margin-top:12px; display:flex; gap:8px; flex-wrap:wrap}
+
+    @media (max-width: 860px){
+      .shell{grid-template-columns:1fr;}
+      .intro{min-height:260px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="shell">
+      <!-- Left intro / theme -->
+      <section class="intro" aria-hidden="true">
+        <div class="intro-content">
+          <div class="brand">
+            <div class="logo" aria-hidden="true"><b>NT</b></div>
+            <div>
+              <div class="pill">🍎 Nutrition • 🍋 Diet • 🥦 Wellness</div>
+              <h1>Track symptoms. Get vitamin insights. Eat better.</h1>
+              <p>Simple nutrition guidance tailored to common health issues.</p>
+            </div>
+          </div>
+          <div>
+            <span class="pill">Science-backed suggestions • Not a medical diagnosis</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right auth/app card -->
+      <section class="card">
+        <!-- Auth tabs -->
+        <div id="auth" class="auth">
+          <div class="tabs" role="tablist">
+            <div id="tab-login" class="tab active" role="tab" aria-selected="true">Login</div>
+            <div id="tab-register" class="tab" role="tab" aria-selected="false">Register</div>
+          </div>
+
+          <!-- Login -->
+          <form id="loginForm" autocomplete="on">
+            <div class="field">
+              <label for="loginEmail">Email</label>
+              <input id="loginEmail" class="input" type="email" placeholder="you@example.com" required />
+            </div>
+            <div class="field">
+              <label for="loginPass">Password</label>
+              <input id="loginPass" class="input" type="password" placeholder="••••••••" minlength="6" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Login</button>
+            <div class="divider">or</div>
+            <button type="button" class="btn btn-ghost" id="demoBtn">Use demo account</button>
+            <p class="hint">Tip: You can create your own account under the Register tab.
+            </p>
+          </form>
+
+          <!-- Register -->
+          <form id="registerForm" style="display:none" autocomplete="on">
+            <div class="field">
+              <label for="regName">Full Name</label>
+              <input id="regName" class="input" type="text" placeholder="e.g., Sam Patel" required />
+            </div>
+            <div class="field">
+              <label for="regEmail">Email</label>
+              <input id="regEmail" class="input" type="email" placeholder="you@example.com" required />
+            </div>
+            <div class="field">
+              <label for="regPass">Password</label>
+              <input id="regPass" class="input" type="password" placeholder="Minimum 6 characters" minlength="6" required />
+              <span class="hint">Use at least 6 characters. This demo stores credentials only in your browser (localStorage).</span>
+            </div>
+            <button type="submit" class="btn btn-primary">Create account</button>
+          </form>
+        </div>
+
+        <!-- App -->
+        <div id="app" class="app" aria-live="polite">
+          <div class="header">
+            <div>
+              <div class="greet" id="greet">Welcome!</div>
+              <div class="hint">Logged in as <span id="who"></span></div>
+            </div>
+            <div class="footer">
+              <button id="logoutBtn" class="btn btn-danger logout">Logout</button>
+            </div>
+          </div>
+
+          <div class="app-grid">
+            <!-- Left: enter symptom / issue -->
+            <div class="panel">
+              <h3>Describe your issue</h3>
+              <p class="hint">Choose a common health issue or type your own. We’ll suggest likely vitamin needs and foods.</p>
+
+              <div class="field">
+                <label for="issueSelect">Quick pick</label>
+                <select id="issueSelect" class="select">
+                  <option value="">— Select an issue —</option>
+                  <option value="hair fall">Hair fall</option>
+                  <option value="weakness">Weakness / fatigue</option>
+                  <option value="eye problem">Eye problem</option>
+                  <option value="skin health">Skin health</option>
+                  <option value="bone pain">Bone & joint pain</option>
+                  <option value="immunity">Low immunity / frequent colds</option>
+                  <option value="anemia">Anemia / pale skin</option>
+                  <option value="weight loss">Unintentional weight loss</option>
+                  <option value="weight gain">Healthy weight gain</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="issueInput">Or type your issue</label>
+                <input id="issueInput" class="input" type="text" placeholder="e.g. hair fall, brittle nails, dry skin" />
+              </div>
+
+              <div class="footer">
+                <button id="suggestBtn" class="btn btn-primary">Get diet suggestion</button>
+                <button id="clearBtn" class="btn btn-ghost">Clear</button>
+              </div>
+
+              <p class="note">⚠️ This is educational guidance only and not medical advice. Consult a healthcare professional for diagnosis.
+              </p>
+            </div>
+
+            <!-- Right: results -->
+            <div class="panel">
+              <h3>Suggestion</h3>
+              <div id="resultBox" class="result">
+                <p class="hint">Your results will appear here.</p>
+              </div>
+
+              <div class="divider">Healthy plate tips</div>
+              <div class="list">
+                <div class="item"><div class="item-emoji">🥗</div><div>Fill half your plate with veggies (leafy + colorful).</div></div>
+                <div class="item"><div class="item-emoji">🍗</div><div>Choose lean protein: legumes, eggs, fish, curd/paneer, tofu.</div></div>
+                <div class="item"><div class="item-emoji">🥣</div><div>Prefer whole grains: millets, brown rice, oats, whole‑wheat roti.</div></div>
+                <div class="item"><div class="item-emoji">💧</div><div>Hydrate: 6–8 glasses of water daily (adjust for heat/activity).</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // --- Simple client-side storage (demo only; not secure for real auth) ---
+    const STORAGE_KEY_USERS = 'nt_users_v1';
+    const STORAGE_KEY_SESSION = 'nt_session_v1';
+
+    const $ = (id) => document.getElementById(id);
+
+    const tabs = { login: $('tab-login'), register: $('tab-register') };
+    const loginForm = $('loginForm');
+    const registerForm = $('registerForm');
+    const authWrap = $('auth');
+    const app = $('app');
+
+    const greet = $('greet');
+    const who = $('who');
+
+    // Seed a demo user if none exists
+    function seedDemoUser(){
+      const users = loadUsers();
+      if(!users['demo@nutrition.app']){
+        users['demo@nutrition.app'] = { name: 'Demo User', email: 'demo@nutrition.app', pass: 'nutrition' };
+        saveUsers(users);
+      }
+    }
+
+    function loadUsers(){
+      try{ return JSON.parse(localStorage.getItem(STORAGE_KEY_USERS)) || {}; }catch{ return {}; }
+    }
+    function saveUsers(users){
+      localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
+    }
+
+    function setSession(email){
+      localStorage.setItem(STORAGE_KEY_SESSION, email);
+    }
+    function getSession(){
+      return localStorage.getItem(STORAGE_KEY_SESSION);
+    }
+    function clearSession(){
+      localStorage.removeItem(STORAGE_KEY_SESSION);
+    }
+
+    function switchTab(which){
+      const isLogin = which === 'login';
+      tabs.login.classList.toggle('active', isLogin);
+      tabs.register.classList.toggle('active', !isLogin);
+      loginForm.style.display = isLogin ? 'grid' : 'none';
+      registerForm.style.display = isLogin ? 'none' : 'grid';
+      tabs.login.setAttribute('aria-selected', isLogin);
+      tabs.register.setAttribute('aria-selected', !isLogin);
+    }
+
+    tabs.login.addEventListener('click', () => switchTab('login'));
+    tabs.register.addEventListener('click', () => switchTab('register'));
+
+    $('demoBtn').addEventListener('click', () => {
+      $('loginEmail').value = 'demo@nutrition.app';
+      $('loginPass').value = 'nutrition';
+    });
+
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('regName').value.trim();
+      const email = $('regEmail').value.trim().toLowerCase();
+      const pass = $('regPass').value;
+
+      if(!email.includes('@')) return alert('Please enter a valid email');
+      if(pass.length < 6) return alert('Password must be at least 6 characters');
+
+      const users = loadUsers();
+      if(users[email]) return alert('An account with this email already exists. Try logging in.');
+
+      users[email] = { name, email, pass };
+      saveUsers(users);
+      alert('Account created! You can log in now.');
+      switchTab('login');
+      $('loginEmail').value = email;
+      $('loginPass').value = '';
+    });
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = $('loginEmail').value.trim().toLowerCase();
+      const pass = $('loginPass').value;
+      const users = loadUsers();
+      const u = users[email];
+      if(!u || u.pass !== pass){
+        alert('Invalid credentials. You can use the demo account or register.');
+        return;
+      }
+      setSession(email);
+      enterApp(u);
+    });
+
+    $('logoutBtn').addEventListener('click', () => {
+      clearSession();
+      app.style.display = 'none';
+      authWrap.style.display = 'block';
+      switchTab('login');
+    });
+
+    function enterApp(user){
+      greet.textContent = `Hello, ${user.name.split(' ')[0]}!`;
+      who.textContent = user.email;
+      authWrap.style.display = 'none';
+      app.style.display = 'block';
+    }
+
+    // --- Symptom to nutrient mapping ---
+    const KNOWLEDGE = [
+      {
+        key: 'hair',
+        label: 'Hair fall',
+        vitamins: ['Biotin (B7)', 'Protein', 'Iron', 'Zinc', 'Omega‑3'],
+        foods: ['Eggs', 'Almonds & walnuts', 'Spinach', 'Sweet potato', 'Curd/Greek yogurt', 'Flaxseed', 'Fish']
+      },
+      {
+        key: 'weak',
+        label: 'Weakness / fatigue',
+        vitamins: ['Iron', 'Vitamin B12', 'Folate (B9)', 'Vitamin C'],
+        foods: ['Leafy greens', 'Beetroot', 'Lentils & beans', 'Lean meats/fish', 'Citrus fruits', 'Jaggery (in moderation)']
+      },
+      {
+        key: 'eye',
+        label: 'Eye problem',
+        vitamins: ['Vitamin A', 'Lutein & Zeaxanthin', 'Omega‑3'],
+        foods: ['Carrot', 'Pumpkin', 'Sweet potato', 'Spinach', 'Corn', 'Egg yolk', 'Fatty fish']
+      },
+      {
+        key: 'skin',
+        label: 'Skin health',
+        vitamins: ['Vitamin C', 'Vitamin E', 'Collagen (protein)', 'Zinc'],
+        foods: ['Citrus fruits', 'Guava', 'Bell pepper', 'Tomato', 'Sunflower seeds', 'Almonds', 'Paneer/Tofu']
+      },
+      {
+        key: 'bone',
+        label: 'Bone & joint pain',
+        vitamins: ['Calcium', 'Vitamin D', 'Magnesium', 'Vitamin K2'],
+        foods: ['Milk/Curd', 'Paneer/Tofu', 'Sesame & ragi (finger millet)', 'Leafy greens', 'Sunlight exposure', 'Eggs', 'Fish']
+      },
+      {
+        key: 'immune',
+        label: 'Low immunity / colds',
+        vitamins: ['Vitamin C', 'Vitamin D', 'Zinc', 'Protein'],
+        foods: ['Amla', 'Citrus', 'Garlic', 'Ginger', 'Turmeric milk', 'Yogurt', 'Legumes']
+      },
+      {
+        key: 'anemia',
+        label: 'Anemia / pale skin',
+        vitamins: ['Iron', 'Vitamin B12', 'Folate (B9)'],
+        foods: ['Leafy greens', 'Liver/Lean meat or fortified foods', 'Eggs', 'Legumes', 'Dates & raisins', 'Citrus with meals']
+      },
+      {
+        key: 'weight loss',
+        label: 'Unintentional weight loss',
+        vitamins: ['Calories & Protein focus', 'B‑vitamins'],
+        foods: ['Nut butters', 'Banana & milk smoothies', 'Paneer/Tofu', 'Eggs', 'Rice + dal/khichdi', 'Trail mix']
+      },
+      {
+        key: 'weight gain',
+        label: 'Healthy weight gain',
+        vitamins: ['Protein', 'Complex carbs', 'Healthy fats'],
+        foods: ['Oats + milk', 'Peanut chikki', 'Curd with fruit', 'Paneer bhurji', 'Ghee in moderation', 'Millets']
+      },
+      {
+        key: 'stress',
+        label: 'Stress management',
+        vitamins: ['Magnesium', 'Vitamin B6', 'Omega‑3'],
+        foods: ['Dark chocolate', 'Nuts & seeds', 'Fatty fish', 'Leafy greens', 'Avocado']
+      },
+      {
+        key: 'guptrog',
+        label: 'GUPTROG',
+        vitamins: ['Vitamin D', 'Omega‑3', 'B vitamins'],
+        foods: ['Fatty fish', 'Eggs', 'Mushrooms', 'Leafy greens', 'Nuts & seeds']
+      }
+    ];
+
+    function findSuggestion(text){
+      const q = (text || '').toLowerCase();
+      let top = KNOWLEDGE.find(k => q.includes(k.key));
+      if(!top){
+        // also check by label keywords
+        top = KNOWLEDGE.find(k => q.includes(k.label.split(' ')[0].toLowerCase()));
+      }
+      return top || null;
+    }
+
+    const issueSelect = $('issueSelect');
+    const issueInput  = $('issueInput');
+    const resultBox   = $('resultBox');
+
+    function renderSuggestion(s){
+      if(!s){
+        resultBox.innerHTML = `<p class="hint">No direct match. Try: hair fall, weakness, eye problem, skin health, bone pain, immunity, anemia, weight loss/gain.</p>`;
+        return;
+      }
+      resultBox.innerHTML = `
+        <div>
+          <span class="badge">Likely focus</span>
+          <h3 style="margin:.4rem 0 0">${s.label}</h3>
+        </div>
+        <div>
+          <div class="badge">Key nutrients</div>
+          <div class="foods">${s.vitamins.map(v=>`<span class="chip">${v}</span>`).join('')}</div>
+        </div>
+        <div>
+          <div class="badge">Suggested foods</div>
+          <div class="foods">${s.foods.map(f=>`<span class="chip">${f}</span>`).join('')}</div>
+        </div>
+        <p class="note">Pair iron‑rich foods with vitamin C (e.g., lemon, amla) to improve absorption. Reduce ultra‑processed snacks and added sugar.</p>
+      `;
+    }
+
+    $('suggestBtn').addEventListener('click', () => {
+      const pick = issueSelect.value;
+      const typed = issueInput.value.trim();
+      const query = typed || pick;
+      const suggestion = findSuggestion(query);
+      renderSuggestion(suggestion);
+    });
+
+    $('clearBtn').addEventListener('click', () => {
+      issueSelect.value=''; issueInput.value=''; resultBox.innerHTML = '<p class="hint">Your results will appear here.</p>';
+    });
+
+    issueSelect.addEventListener('change', () => {
+      if(issueSelect.value){ issueInput.value = ''; }
+    });
+
+    // --- Session bootstrap ---
+    function bootstrap(){
+      seedDemoUser();
+      const sessionEmail = getSession();
+      if(sessionEmail){
+        const users = loadUsers();
+        const u = users[sessionEmail];
+        if(u){ enterApp(u); return; }
+        clearSession();
+      }
+      // show auth by default
+      authWrap.style.display = 'block';
+      app.style.display = 'none';
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
